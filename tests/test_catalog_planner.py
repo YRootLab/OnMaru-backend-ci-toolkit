@@ -1,3 +1,5 @@
+import pytest
+
 from pipeline_toolkit.catalog import Module, ModuleCatalog, load_catalog, plan_affected_modules
 
 
@@ -48,3 +50,32 @@ always_full_paths: [build-logic/**]
 
     assert catalog.modules[0].id == "catalog"
     assert catalog.always_full_paths == ("build-logic/**",)
+
+
+@pytest.mark.parametrize("paths", [
+    ("modules/catalog/src/Catalog.java", "unregistered/config.yml"),
+    ("unregistered/config.yml", "modules/catalog/src/Catalog.java"),
+    ("unregistered/config.yml",),
+])
+def test_unknown_path_requires_full_suite_even_with_known_changes(paths):
+    plan = plan_affected_modules(catalog(), paths)
+    assert plan.full_suite is True
+    assert plan.reason == "unknown-path"
+    assert tuple(module.id for module in plan.modules) == ("audio", "catalog", "spring-api")
+
+
+def test_always_full_path_takes_precedence_over_unknown_and_known_paths():
+    plan = plan_affected_modules(catalog(), (
+        "modules/catalog/src/Catalog.java", "unknown.yml", "build-logic/conventions.gradle.kts",
+    ))
+    assert plan.full_suite is True
+    assert plan.reason == "always-full-path"
+
+
+def test_multiple_known_paths_preserve_affected_selection():
+    plan = plan_affected_modules(catalog(), (
+        "modules/catalog/src/Catalog.java", "apps/spring-api/src/Main.java",
+    ))
+    assert plan.full_suite is False
+    assert plan.reason == "affected"
+    assert tuple(module.id for module in plan.modules) == ("catalog", "spring-api")

@@ -88,9 +88,15 @@ def plan_affected_modules(catalog: ModuleCatalog, changed_paths: tuple[str, ...]
     if any(fnmatch(path, pattern) for path in changed_paths for pattern in catalog.always_full_paths):
         return ExecutionPlan(ordered, True, "always-full-path")
 
-    selected = {module.id for module in catalog.modules if any(fnmatch(path, pattern) for path in changed_paths for pattern in module.paths)}
-    if not selected:
-        return ExecutionPlan(ordered, True, "unknown-path")
+    selected: set[str] = set()
+    for path in changed_paths:
+        matched = {
+            module.id for module in catalog.modules
+            if any(fnmatch(path, pattern) for pattern in module.paths)
+        }
+        if not matched:
+            return ExecutionPlan(ordered, True, "unknown-path")
+        selected.update(matched)
 
     reverse: dict[str, set[str]] = {module.id: set() for module in catalog.modules}
     for module in catalog.modules:
