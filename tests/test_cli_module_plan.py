@@ -86,3 +86,22 @@ def test_module_plan_reports_invalid_catalog_on_stderr(tmp_path: Path):
     assert result.returncode == 2
     assert result.stdout == ""
     assert result.stderr == "module-plan: invalid module catalog: module catalog version must be 1\n"
+
+
+def test_module_plan_validates_graph_before_emitting_plan(tmp_path):
+    from pipeline_toolkit.cli import main
+    import contextlib
+    import io
+    graph = tmp_path / 'graph.json'
+    graph.write_text(json.dumps({'version': 1, 'modules': {'api': [], 'web': ['api']}}))
+    args = ['module-plan', '--catalog', str(_catalog(tmp_path)), '--validate-against-graph', str(graph), '--changed-path', 'api/routes.py']
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        assert main(args) == 0
+    assert json.loads(output.getvalue())['version'] == 1
+    graph.write_text(json.dumps({'version': 1, 'modules': {'api': [], 'web': []}}))
+    output, error = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(output), contextlib.redirect_stderr(error):
+        assert main(args) == 2
+    assert output.getvalue() == ''
+    assert 'differs from extracted graph' in error.getvalue()
