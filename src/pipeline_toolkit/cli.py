@@ -35,6 +35,7 @@ def _parser() -> argparse.ArgumentParser:
     report = sub.add_parser("report"); report.add_argument("--input", required=True); report.add_argument("--format", choices=("json", "markdown", "html", "job-summary", "png"), default="json"); report.add_argument("--output")
     module_plan = sub.add_parser("module-plan")
     module_plan.add_argument("--catalog", required=True)
+    module_plan.add_argument("--validate-against-graph")
     module_plan.add_argument("--changed-path", action="append", dest="changed_paths")
     bundle = sub.add_parser("report-bundle")
     bundle.add_argument("--input", required=True)
@@ -75,7 +76,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(compare_releases(baseline, candidate, {}, {}), sort_keys=True)); return 0
     if args.command == "module-plan":
         try:
-            plan = plan_affected_modules(load_catalog(args.catalog), tuple(args.changed_paths) if args.changed_paths else None)
+            catalog = load_catalog(args.catalog)
+            if args.validate_against_graph:
+                from .catalog.graph import validate_graph
+                validate_graph(catalog, args.validate_against_graph)
+            plan = plan_affected_modules(catalog, tuple(args.changed_paths) if args.changed_paths else None)
         except ValueError as error:
             print(f"module-plan: invalid module catalog: {error}", file=sys.stderr)
             return 2

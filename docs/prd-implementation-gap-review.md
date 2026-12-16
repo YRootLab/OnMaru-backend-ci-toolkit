@@ -1,3 +1,5 @@
+> 역사적 설계 평가: 코드 구현 전 작성된 문서입니다. 아래 점수는 현재 품질 평가가 아닙니다. 현재 계약과 구현 상태는 `docs/module-plan-contract.md`, `docs/structure-improvement-plan.md` 및 GitHub Issue를 기준으로 확인합니다.
+
 # PRD 구현 가정 기반 CI/CD Toolkit 갭 리뷰
 
 ## 1. 리뷰 범위와 전제
