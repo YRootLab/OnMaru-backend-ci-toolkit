@@ -4,6 +4,8 @@ Updated: 2026-11-26
 
 ## Current work
 
+- 2026-12-16: PR #152 merged (`fb0f669`), ci SUCCESS. #153 branch `fix/catalog-input-validation`: YAML 타입 검증 강화 완료. RED 10 failures → focused 25 passed. 전체 813 passed, coverage 93%, workflow security 4개 및 문서 검사 통과. #150 consumer 계약/운영 증적은 후속으로 유지.
+
 - #151 P0 구현: branch `fix/151-unknown-path-fallback`. 혼합 미등록 경로 전체 실행 fallback 구현 완료. RED 2건 재현 후 focused 12 passed. 전체 재검증 800 passed, coverage 93%, workflow security 4개 및 문서 검사 통과. 첫 전체 실행의 무관한 CLI 10초 timeout은 단독 1.43초 통과 및 전체 재실행으로 확인. develop PR 생성; Issue는 열어둠.
 
 - 2026-12-15 구조 검토: [#151](https://github.com/YRootLab/OnMaru-backend-ci-toolkit/issues/151), branch `docs/structure-improvement-plan`. 열린 PR 0개, 열린 기존 Issue #150. 개선안: `docs/structure-improvement-plan.md`. mixed unknown path의 선택 누락 가능성 로컬 재현 완료. 구현 및 Issue 종결은 수행하지 않음.
