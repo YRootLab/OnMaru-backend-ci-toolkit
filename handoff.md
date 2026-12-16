@@ -4,6 +4,10 @@ Updated: 2026-11-26
 
 ## Current work
 
+- #151 P0 구현: branch `fix/151-unknown-path-fallback`. 혼합 미등록 경로 전체 실행 fallback 구현 완료. RED 2건 재현 후 focused 12 passed. 전체 재검증 800 passed, coverage 93%, workflow security 4개 및 문서 검사 통과. 첫 전체 실행의 무관한 CLI 10초 timeout은 단독 1.43초 통과 및 전체 재실행으로 확인. develop PR 생성; Issue는 열어둠.
+
+- 2026-12-15 구조 검토: [#151](https://github.com/YRootLab/OnMaru-backend-ci-toolkit/issues/151), branch `docs/structure-improvement-plan`. 열린 PR 0개, 열린 기존 Issue #150. 개선안: `docs/structure-improvement-plan.md`. mixed unknown path의 선택 누락 가능성 로컬 재현 완료. 구현 및 Issue 종결은 수행하지 않음.
+
 - [Toolkit #146](https://github.com/YRootLab/OnMaru-backend-ci-toolkit/issues/146): OnMaru Backend(`YRootLab/OnMaru-backend`) `develop` 고정 커밋(`ecfde20904375fec1bcc35a0b8188de1c0da2ca2`)의 3회 성공 CI 실행(45524190243, 45526535952, 45528851563)을 기반으로 `collect-ci-baseline.yml` 실행 완료(Run 45735192288). 불변 Baseline Manifest 및 아티팩트(`ci-serial-baseline-45735192288`) 고정 완료, 이슈 종결.
 - [Toolkit #139](https://github.com/YRootLab/OnMaru-backend-ci-toolkit/issues/139): `develop` 머지 완료(PR #147, Commit `63d00de`). 서브 이슈 #140-#145 전체 완료 및 종결.
 - [Toolkit #137](https://github.com/YRootLab/OnMaru-backend-ci-toolkit/issues/137): `fix/137-cloud-histogram-temporality`. 실제 Grafana Cloud 왕복에서 traces는 HTTP 200으로 수용됐지만 duration histogram metrics는 DELTA temporality/type 조합 때문에 HTTP 400으로 거부됐다. 완료된 CI 관측 snapshot을 CUMULATIVE histogram으로 직렬화하고 로컬/Cloud 회귀 검증 후 OnMaruBE #555를 재실행한다.
