@@ -60,25 +60,35 @@ def load_catalog(path: str | Path) -> ModuleCatalog:
         document = yaml.safe_load(Path(path).read_text())
     except (OSError, yaml.YAMLError) as error:
         raise ValueError(f"invalid module catalog: {error}") from error
-    if not isinstance(document, dict) or document.get("version") != 1:
+    if not isinstance(document, dict) or type(document.get("version")) is not int or document["version"] != 1:
         raise ValueError("module catalog version must be 1")
     raw_modules = document.get("modules")
     if not isinstance(raw_modules, list):
         raise ValueError("module catalog modules must be a list")
+    def text_field(value: object) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("module catalog fields must be non-empty strings")
+        return value
+
+    def string_array(value: object) -> tuple[str, ...]:
+        if not isinstance(value, list):
+            raise ValueError("module catalog paths and dependencies must be arrays")
+        return tuple(text_field(item) for item in value)
+
     try:
         modules = tuple(
             Module(
-                id=item["id"],
-                paths=tuple(item["paths"]),
-                depends_on=tuple(item.get("depends_on", ())),
-                test_command=item["test_command"],
-                resource_profile=item["resource_profile"],
+                id=text_field(item["id"]),
+                paths=string_array(item["paths"]),
+                depends_on=string_array(item.get("depends_on", [])),
+                test_command=text_field(item["test_command"]),
+                resource_profile=text_field(item["resource_profile"]),
             )
             for item in raw_modules
         )
     except (KeyError, TypeError) as error:
         raise ValueError("module catalog has an invalid module entry") from error
-    return ModuleCatalog(modules, tuple(document.get("always_full_paths", ())))
+    return ModuleCatalog(modules, string_array(document.get("always_full_paths", [])))
 
 
 def plan_affected_modules(catalog: ModuleCatalog, changed_paths: tuple[str, ...] | None) -> ExecutionPlan:

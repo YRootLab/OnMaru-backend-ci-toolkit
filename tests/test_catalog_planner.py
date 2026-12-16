@@ -79,3 +79,27 @@ def test_multiple_known_paths_preserve_affected_selection():
     assert plan.full_suite is False
     assert plan.reason == "affected"
     assert tuple(module.id for module in plan.modules) == ("catalog", "spring-api")
+
+
+@pytest.mark.parametrize("field,value", [
+    ("version", True), ("version", 1.0),
+    ("paths", "modules/catalog/**"), ("paths", [1]),
+    ("paths", []), ("depends_on", "catalog"),
+    ("depends_on", [None]), ("id", ""), ("id", ["catalog"]),
+    ("test_command", 42), ("resource_profile", " "),
+    ("always_full_paths", "build-logic/**"),
+    ("always_full_paths", [None]),
+])
+def test_catalog_loader_rejects_malformed_field_types(tmp_path, field, value):
+    import yaml
+    module = dict(id="catalog", paths=["modules/catalog/**"], depends_on=[],
+                  test_command="./gradlew test", resource_profile="medium")
+    document = dict(version=1, modules=[module], always_full_paths=[])
+    if field in ("version", "always_full_paths"):
+        document[field] = value
+    else:
+        module[field] = value
+    path = tmp_path / "catalog.yml"
+    path.write_text(yaml.safe_dump(document))
+    with pytest.raises(ValueError):
+        load_catalog(path)
