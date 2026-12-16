@@ -35,3 +35,14 @@ def test_graph_rejects_malformed_json(tmp_path):
     path.write_text('{')
     with pytest.raises(ValueError):
         validate_graph(catalog(), str(path))
+
+
+@pytest.mark.parametrize('prefix,entries', [
+    ('"version": 99, "version": 1', '"audio": [], "catalog": [], "spring-api": ["catalog"]'),
+    ('"version": 1', '"audio": [], "catalog": [], "spring-api": [], "spring-api": ["catalog"]'),
+])
+def test_graph_rejects_duplicate_keys_even_if_last_value_matches(tmp_path, prefix, entries):
+    path = tmp_path / 'graph.json'
+    path.write_text('{' + prefix + ', "modules": {' + entries + '}}')
+    with pytest.raises(ValueError):
+        validate_graph(catalog(), str(path))
