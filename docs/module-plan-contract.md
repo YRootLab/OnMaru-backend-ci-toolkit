@@ -6,7 +6,7 @@
 
 reason: `unknown-diff`(변경 경로 없음), `always-full-path`(공통 경로, 최우선), `unknown-path`(하나라도 미등록), `affected`(등록 경로와 역방향 의존성). 앞의 세 가지는 전체 모듈을 반환한다. 순수 문서 변경의 레인 제외는 consumer가 담당한다. toolkit은 임의 ignored_paths를 도입하지 않는다.
 
-`--validate-against-graph graph.json`은 계획 출력 전에 카탈로그와 추출 그래프의 전체 모듈 ID 및 직접 의존 집합을 비교한다. 그래프는 `{"version":1,"modules":{"api":["core"],"core":[]}}` 형식이다. 잘못된 입력·누락·추가 edge는 stderr 진단 및 exit 2, stdout 없음으로 거부한다. Gradle settings/build 해석, 동적 의존 추출 한계와 그래프 최신성은 consumer 책임이다. toolkit에 Gradle 파서를 복제하지 않는다. consumer의 기존 Gradle drift 검사를 유지하며 중립 그래프 옵션은 다른 build system에도 사용할 수 있다.
+`--validate-against-graph graph.json`은 계획 출력 전에 카탈로그와 추출 그래프의 전체 모듈 ID 및 직접 의존 집합을 비교한다. 그래프는 `{"version":1,"modules":{"api":["core"],"core":[]}}` 형식이다. 중복 JSON 키는 마지막 값으로 덮어쓰지 않고 거부한다. 잘못된 입력·누락·추가 edge는 stderr 진단 및 exit 2, stdout 없음으로 거부한다. Gradle settings/build 해석, 동적 의존 추출 한계와 그래프 최신성은 consumer 책임이다. toolkit에 Gradle 파서를 복제하지 않는다. consumer의 기존 Gradle drift 검사를 유지하며 중립 그래프 옵션은 다른 build system에도 사용할 수 있다.
 
 기존 필드 삭제·타입/의미 변경은 새 major contract version과 consumer 전환이 필요하다. 추가 필드는 호환 가능하되 fixture와 문서를 함께 갱신한다. 기존 CLI exact JSON fixture가 version 1 wire contract를 고정한다.
 

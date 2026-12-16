@@ -5,9 +5,18 @@ from pathlib import Path
 from .planner import ModuleCatalog
 
 
+def _unique_object(pairs: list) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate module graph JSON key")
+        result[key] = value
+    return result
+
+
 def validate_graph(catalog: ModuleCatalog, path: str) -> None:
     try:
-        graph = json.loads(Path(path).read_text())
+        graph = json.loads(Path(path).read_text(), object_pairs_hook=_unique_object)
     except (OSError, ValueError) as error:
         raise ValueError("cannot read module graph JSON") from error
     if not isinstance(graph, dict) or type(graph.get("version")) is not int or graph["version"] != 1:
